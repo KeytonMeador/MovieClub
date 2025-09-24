@@ -1,90 +1,79 @@
-<?php
-// signup.php - sign-up form with PRG and validation
-// Initialize variables
-$errors = [];
-$name = '';
-$movie = '';
+<?php 
+    $name = '';
+    $movie = '';
+    $errors = [];
 
-// Handle POST: validate and either set errors (don't redirect) or redirect with PRG
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // grab and trim inputs
-    $name = isset($_POST['name']) ? trim($_POST['name']) : '';
-    $movie = isset($_POST['favorite_movie']) ? trim($_POST['favorite_movie']) : '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $name = $_POST['name'] ?? '';
+        $movie = $_POST['favorite_movie'] ?? '';
 
-    // validation
-    if ($name === '') {
-        $errors[] = 'Name is required.';
-    }
-    if ($movie === '') {
-        $errors[] = 'Favorite movie is required.';
-    }
+        if (trim($name) === '') {
+            $errors[] = 'Name is required';
+        }
+        if (trim($movie) === '') {
+            $errors[] = 'Favorite movie is required';
+        }
 
-    if (empty($errors)) {
-        // All good: redirect with PRG
-        $qs = http_build_query([
-            'ok' => 1,
-            'name' => $name,
-            'movie' => $movie
-        ]);
-        header('Location: signup.php?' . $qs);
-        exit;
+        if (empty($errors)) {
+            $qs = 'ok=1&name=' . urlencode($name) . '&movie=' . urlencode($movie);
+            header('Location: signup.php?' . $qs);
+            exit;
+        }
     }
-} else {
-    // If GET and ok=1 present, populate from query string for flash
-    if (isset($_GET['ok']) && $_GET['ok'] == 1) {
-        $name = isset($_GET['name']) ? $_GET['name'] : '';
-        $movie = isset($_GET['movie']) ? $_GET['movie'] : '';
-    }
-}
-
 ?>
+
 <!doctype html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign Up</title>
+    <title>Movie Club Sign Up</title>
     <?php include __DIR__ . '/includes/bootstrapcdnlinks.php'; ?>
 </head>
 
-<body class="container py-4">
+<body class="p-3">
     <?php include __DIR__ . '/includes/navigation.php'; ?>
+    <div class="container">
+        <h1>Sign Up</h1>
 
-    <div class="p-4 bg-light rounded">
-        <h1>Sign Up for Movie Club</h1>
+        <!-- FLASH MESSAGE -->
+        <?php if (isset($_GET['ok']) && $_GET['ok'] == '1'): ?>
+            <div class="alert alert-success">
+                Thanks <?= htmlspecialchars($_GET['name']); ?>, we've added your favorite movie <?= htmlspecialchars($_GET['movie']); ?> to our club list.
+                <div class="mt-2"><a href="welcome.php?member=true" class="btn btn-success">Go to VIP Area</a></div>
+            </div>
+        <?php endif; ?>
+        <!-- END FLASH MESSAGE -->
 
-        <?php if (!empty($errors)): ?>
-            <div class="alert alert-danger" role="alert">
-                <ul class="mb-0">
-                    <?php foreach ($errors as $e): ?>
-                        <li><?php echo htmlspecialchars($e); ?></li>
+        <!-- Error Message -->
+        <?php if (($errors)): ?>
+            <div class="alert alert-danger">
+                Please fix:
+                <ul>
+                    <?php foreach ($errors as $msg): ?>
+                        <li><?= htmlspecialchars($msg); ?></li>
                     <?php endforeach; ?>
                 </ul>
             </div>
         <?php endif; ?>
+        
+        <?php if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $errors): ?>
+           
 
-        <?php if (isset($_GET['ok']) && $_GET['ok'] == 1): ?>
-            <div class="alert alert-success" role="alert">
-                <?php echo 'Thanks ' . htmlspecialchars($name) . ", we've added your favorite movie " . htmlspecialchars($movie) . " to our club list."; ?>
-                <div class="mt-3">
-                    <a href="welcome.php?member=true" class="btn btn-success">Go to VIP Area</a>
-                </div>
-            </div>
-        <?php endif; ?>
-
-        <form method="post" action="signup.php">
-            <div class="mb-3">
-                <label for="name" class="form-label">Name</label>
-                <input type="text" class="form-control" id="name" name="name" value="<?php echo htmlspecialchars($name); ?>">
-            </div>
-            <div class="mb-3">
-                <label for="favorite_movie" class="form-label">Favorite Movie</label>
-                <input type="text" class="form-control" id="favorite_movie" name="favorite_movie" value="<?php echo htmlspecialchars($movie); ?>">
-            </div>
-            <button type="submit" class="btn btn-primary">Submit</button>
+        <form action="signup.php" method="post" class="mb-3">
+            <label class="form-label">Name
+                <input class="form-control" type="text" name="name" value="<?= htmlspecialchars($name) ?>">
+            </label>
+            <label class="form-label mt-2">Favorite Movie
+                <input class="form-control" type="text" name="favorite_movie" value="<?= htmlspecialchars($movie) ?>">
+            </label>
+            <button class="btn btn-primary mt-3" type="submit">Submit</button>
         </form>
-
+    
+    <?php else: ?>
+        <h2>Raw POST</h2>
+        <pre><?php var_dump($_POST); ?></pre>
+    <?php endif; ?>
     </div>
 </body>
 
